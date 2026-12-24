@@ -18,7 +18,6 @@ def login_required(function):
         return function(*args, **kwargs)
     return wrapper
 
-
 def read_uploaded_image():
     file = request.files.get("image")
     if not file or not file.filename:
@@ -40,7 +39,6 @@ def read_uploaded_image():
         raise ValueError("Файл не похож на изображение поддерживаемого формата.")
     return data, file.mimetype
 
-
 @app.context_processor
 def add_user():
     return {
@@ -48,7 +46,6 @@ def add_user():
         "current_login": session.get("login"),
         "current_user": db.get_user_by_id(session["user_id"]) if "user_id" in session else None
     }
-
 
 @app.route("/")
 def index():
@@ -67,7 +64,6 @@ def index():
         selected_city=selected_city, sort_by=sort_by
     )
 
-
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -85,7 +81,6 @@ def register():
             flash("Пользователь с таким логином уже существует.")
     return render_template("register.html")
 
-
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -97,13 +92,11 @@ def login():
         flash("Неверный логин или пароль.")
     return render_template("login.html")
 
-
 @app.route("/logout")
 def logout():
     session.clear()
     flash("Вы вышли из аккаунта.")
     return redirect(url_for("index"))
-
 
 @app.route("/ad/<int:ad_id>")
 def ad_detail(ad_id):
@@ -112,7 +105,6 @@ def ad_detail(ad_id):
         return "Объявление не найдено", 404
     favorite = bool("user_id" in session and db.is_favorite(session["user_id"], ad_id))
     return render_template("ad_detail.html", ad=ad, favorite=favorite)
-
 
 @app.route("/ad/create", methods=["GET", "POST"])
 @login_required
@@ -140,7 +132,6 @@ def ad_create():
             return redirect(url_for("profile"))
         flash("Не удалось создать объявление. Подробная ошибка выведена в терминал.")
     return render_template("ad_form.html", ad=None, categories=categories)
-
 
 @app.route("/ad/edit/<int:ad_id>", methods=["GET", "POST"])
 @login_required
@@ -175,7 +166,6 @@ def ad_edit(ad_id):
         flash("Не удалось изменить объявление.")
     return render_template("ad_form.html", ad=ad, categories=categories)
 
-
 @app.route("/ad/delete/<int:ad_id>", methods=["POST"])
 @login_required
 def ad_delete(ad_id):
@@ -185,12 +175,10 @@ def ad_delete(ad_id):
         flash("Не удалось удалить объявление.")
     return redirect(url_for("profile"))
 
-
 @app.route("/favorites")
 @login_required
 def favorites():
     return render_template("favorites.html", ads=db.get_user_favorites(session["user_id"]))
-
 
 @app.route("/favorite/<int:ad_id>", methods=["POST"])
 @login_required
@@ -205,19 +193,16 @@ def favorite_toggle(ad_id):
         flash("Объявление добавлено в избранное.")
     return redirect(request.form.get("next") or request.referrer or url_for("favorites"))
 
-
 @app.route("/profile")
 @login_required
 def profile():
     return render_template("profile.html", user=db.get_user_by_id(session["user_id"]),
                            ads=db.get_user_ads(session["user_id"]))
 
-
 @app.route("/messages")
 @login_required
 def messages():
     return render_template("messages.html", conversations=db.get_conversations(session["user_id"]))
-
 
 @app.route("/chat/<int:other_id>", methods=["GET", "POST"])
 @login_required
@@ -245,7 +230,6 @@ def chat(other_id):
     return render_template("chat.html", other=user,
                            messages=db.get_dialog(session["user_id"], other_id, ad_id), ad_id=ad_id)
 
-
 @app.route("/image/<int:ad_id>")
 def image(ad_id):
     image_data, image_type = db.get_ad_image(ad_id)
@@ -253,16 +237,13 @@ def image(ad_id):
         return "Изображение не найдено", 404
     return Response(image_data, mimetype=image_type)
 
-
 @app.errorhandler(404)
 def page_not_found(error):
     return render_template("error.html", code=404, message="Страница не найдена."), 404
 
-
 @app.errorhandler(413)
 def file_too_large(error):
     return render_template("error.html", code=413, message="Фотография слишком большая. Максимум 5 МБ."), 413
-
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)

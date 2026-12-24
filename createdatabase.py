@@ -186,28 +186,19 @@ def add_test_data(cursor):
         cursor.execute('INSERT INTO favorites (user_id, ad_id) VALUES (?, ?)',
                        (user_id, ad_ids[ad_number - 1]))
 
-    dialogs = [
-        (1, 2, 1, 'Здравствуйте! Телефон ещё продаётся?'),
-        (2, 1, 1, 'Здравствуйте! Да, объявление актуально.'),
-        (1, 2, 1, 'Можно сегодня вечером посмотреть?'),
-        (2, 1, 1, 'Да, после 18:00 мне удобно.'),
-        (3, 1, 2, 'Добрый день. Какая точная модель процессора у ноутбука?'),
-        (1, 3, 2, 'Здравствуйте! В объявлении указал модель, могу прислать дополнительные фото.'),
-        (4, 1, 9, 'Добрый день, велосипед можно осмотреть в выходные?'),
-        (1, 4, 9, 'Да, напишите заранее, договоримся о времени.'),
-        (5, 1, 13, 'Квартира ещё свободна?'),
-        (1, 5, 13, 'Да, можно договориться о просмотре на этой неделе.'),
-    ]
-    for sender_id, receiver_id, ad_number, message in dialogs:
-        cursor.execute('''INSERT INTO messages (sender_id, receiver_id, ad_id, message_text)
-            VALUES (?, ?, ?, ?)''', (sender_id, receiver_id, ad_ids[ad_number - 1], message))
-
 
 def create_database():
-    os.makedirs(DB_DIR, exist_ok=True)
     connection = None
     cursor = None
     try:
+        try:
+            os.makedirs(DB_DIR, exist_ok=True)
+        except PermissionError:
+            print(f'Нет прав на создание каталога {DB_DIR}.')
+            print('Создайте его от root и дайте права пользователю СУБД:')
+            print(f'  sudo mkdir -p {DB_DIR}')
+            print(f'  sudo chown firebird:firebird {DB_DIR}')
+            raise
         remove_old_database()
         print('Создание базы...')
         connection = fdb.create_database(database=DB_DSN, user=USER, password=PASSWORD, charset=CHARSET)
@@ -218,11 +209,21 @@ def create_database():
         connection.commit()
         print('База создана успешно:', DB_PATH)
         print('Тестовый вход: student / 123456')
-        print('Объявления: 24, тестовых сообщений: 10')
+        print('Объявления: 24, избранных записей: 7')
     except Exception as error:
         if connection:
             connection.rollback()
         print('Ошибка создания базы:', error)
+        message = str(error).lower()
+        if 'password' in message or 'user name' in message:
+            print('Проверьте логин и пароль SYSDBA в константах USER и PASSWORD.')
+        elif ('permission' in message or 'unavailable database' in message
+              or 'no such file' in message or 'i/o error' in message):
+            print('Проверьте каталог и права пользователя службы СУБД:')
+            print(f'  sudo mkdir -p {DB_DIR}')
+            print(f'  sudo chown firebird:firebird {DB_DIR}')
+        elif 'network' in message or 'refused' in message or 'connect' in message:
+            print('Проверьте, что служба Firebird / Ред База Данных запущена и слушает порт 3050.')
         raise
     finally:
         if cursor:

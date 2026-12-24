@@ -17,10 +17,8 @@ def get_connection():
         charset=CHARSET
     )
 
-
 def hash_password(password):
     return hashlib.sha256(password.encode("utf-8")).hexdigest()
-
 
 def register_user(login, password):
     connection = get_connection()
@@ -41,7 +39,6 @@ def register_user(login, password):
         cursor.close()
         connection.close()
 
-
 def login_user(login, password):
     connection = get_connection()
     cursor = connection.cursor()
@@ -55,7 +52,6 @@ def login_user(login, password):
         cursor.close()
         connection.close()
 
-
 def get_user_by_id(user_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -65,7 +61,6 @@ def get_user_by_id(user_id):
     finally:
         cursor.close()
         connection.close()
-
 
 def get_all_categories():
     connection = get_connection()
@@ -77,7 +72,6 @@ def get_all_categories():
         cursor.close()
         connection.close()
 
-
 def get_all_cities():
     connection = get_connection()
     cursor = connection.cursor()
@@ -87,7 +81,6 @@ def get_all_cities():
     finally:
         cursor.close()
         connection.close()
-
 
 def get_catalog(search_query="", category_id=None, city="", sort_by="date"):
     connection = get_connection()
@@ -125,7 +118,6 @@ def get_catalog(search_query="", category_id=None, city="", sort_by="date"):
         cursor.close()
         connection.close()
 
-
 def get_ad_details(ad_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -147,7 +139,6 @@ def get_ad_details(ad_id):
         cursor.close()
         connection.close()
 
-
 def get_ad_image(ad_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -162,7 +153,6 @@ def get_ad_image(ad_id):
     finally:
         cursor.close()
         connection.close()
-
 
 def create_ad(user_id, category_id, title, description, price, city,
               image_data=None, image_type=None):
@@ -185,7 +175,6 @@ def create_ad(user_id, category_id, title, description, price, city,
     finally:
         cursor.close()
         connection.close()
-
 
 def update_ad(ad_id, user_id, category_id, title, description, price, city,
               image_data=None, image_type=None, replace_image=False):
@@ -220,7 +209,6 @@ def update_ad(ad_id, user_id, category_id, title, description, price, city,
         cursor.close()
         connection.close()
 
-
 def delete_ad(ad_id, user_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -232,7 +220,6 @@ def delete_ad(ad_id, user_id):
     finally:
         cursor.close()
         connection.close()
-
 
 def get_user_ads(user_id):
     connection = get_connection()
@@ -252,7 +239,6 @@ def get_user_ads(user_id):
         cursor.close()
         connection.close()
 
-
 def add_favorite(user_id, ad_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -267,7 +253,6 @@ def add_favorite(user_id, ad_id):
         cursor.close()
         connection.close()
 
-
 def remove_favorite(user_id, ad_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -279,7 +264,6 @@ def remove_favorite(user_id, ad_id):
         cursor.close()
         connection.close()
 
-
 def is_favorite(user_id, ad_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -289,7 +273,6 @@ def is_favorite(user_id, ad_id):
     finally:
         cursor.close()
         connection.close()
-
 
 def get_user_favorites(user_id):
     connection = get_connection()
@@ -312,7 +295,6 @@ def get_user_favorites(user_id):
         cursor.close()
         connection.close()
 
-
 def send_message(sender_id, receiver_id, ad_id, message_text):
     connection = get_connection()
     cursor = connection.cursor()
@@ -332,7 +314,6 @@ def send_message(sender_id, receiver_id, ad_id, message_text):
     finally:
         cursor.close()
         connection.close()
-
 
 def get_dialog(user_id, other_id, ad_id=None):
     connection = get_connection()
@@ -355,7 +336,6 @@ def get_dialog(user_id, other_id, ad_id=None):
     finally:
         cursor.close()
         connection.close()
-
 
 def get_conversations(user_id):
     connection = get_connection()
